@@ -1,0 +1,9 @@
+configuration-as-code:2160.v83dd55ee0c65
+job-dsl:3759.v91c1108cc4dd
+workflow-aggregator:608.v67378e9d3db_1
+pipeline-stage-view:2.41
+git:5.11.1
+credentials-binding:728.v902a_273b_8947
+allure-jenkins-plugin:3.1.0
+sonar:2.19.1
+nexus-artifact-uploader:2.16
