@@ -1,0 +1,86 @@
+jenkins:
+  systemMessage: "Лабораторная работа №5"
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          password: ${JENKINS_ADMIN_PASSWORD}
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: REPO_URL
+            value: ${REPO_URL}
+          - key: REPO_BRANCH
+            value: ${REPO_BRANCH}
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: nexus_cred
+              username: admin
+              password: ${NEXUS_PASSWORD}
+          - string:
+              scope: GLOBAL
+              id: sonar_token
+              secret: ${SONAR_TOKEN}
+
+unclassified:
+  location:
+    url: http://localhost:8080/
+  sonarGlobalConfiguration:
+    buildWrapperEnabled: true
+    installations:
+      - name: sonarqube
+        serverUrl: http://sonarqube:9000
+        credentialsId: sonar_token
+
+tool:
+  jdk:
+    installations:
+      - name: jdk17
+        home: /opt/jdk17
+  allure:
+    installations:
+      - name: allure
+        home: /opt/allure
+
+jobs:
+  - script: >
+      pipelineJob('build') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('${REPO_BRANCH}')
+              }
+            }
+            scriptPath('hw_5/jenkins/build.Jenkinsfile')
+          }
+        }
+      }
+  - script: >
+      pipelineJob('deploy') {
+        parameters {
+          stringParam('VERSION', '', 'Версия приложения в Nexus, например 1.0.1')
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${REPO_URL}') }
+                branch('${REPO_BRANCH}')
+              }
+            }
+            scriptPath('hw_5/jenkins/deploy.Jenkinsfile')
+          }
+        }
+      }
